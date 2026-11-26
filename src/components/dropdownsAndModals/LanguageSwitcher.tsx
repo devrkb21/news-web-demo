@@ -34,6 +34,9 @@ import { stripLangPrefix, withLang } from '@/lib/localizedUrl'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useQueryClient } from '@tanstack/react-query'
 
+// Shared by every mounted switcher (top bar, mobile nav, profile) so labels are refetched once per page load.
+let labelsRefreshed = false
+
 interface LanguageSwitcherProps {
     variant: 'dropdown' | 'modal'
     mobileNav?: boolean
@@ -72,12 +75,21 @@ const LanguageSwitcher = ({ variant, mobileNav, open = false, onClose = () => { 
         const list = languagesData.data.data ?? []
         dispatch(setLanguagesList(list))
 
-        if (currentLanguage.code == null) {
-            const defaultLang = list.find(item => item.code === defaultLanguage?.code) ?? languagesData.data.default_language
-            if (defaultLang) {
-                dispatch(languageChange(defaultLang))
-                fetchLanguageJsonData(defaultLang.code)
-            }
+        const defaultLang = list.find(item => item.code === defaultLanguage?.code) ?? languagesData.data.default_language
+        // The persisted language only wins when the visitor picked it (the switcher sets the "lang" cookie).
+        // Otherwise follow the admin's current default, so changing it in the panel reaches returning visitors.
+        const chosenByVisitor = /(?:^|;\s*)lang=/.test(document.cookie)
+        const currentIsAvailable = list.some(item => item.code === currentLanguage.code)
+        const needsDefault = currentLanguage.code == null || !currentIsAvailable || (!chosenByVisitor && currentLanguage.code !== defaultLang?.code)
+
+        if (needsDefault && defaultLang) {
+            labelsRefreshed = true
+            dispatch(languageChange(defaultLang))
+            fetchLanguageJsonData(defaultLang.code)
+        } else if (currentLanguage.code && !labelsRefreshed) {
+            // Labels are persisted in the browser; refresh them once per page load so panel edits show up.
+            labelsRefreshed = true
+            fetchLanguageJsonData(currentLanguage.code)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [languagesData, currentLanguage.code, defaultLanguage?.code, dispatch])

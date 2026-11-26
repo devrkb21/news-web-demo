@@ -2,6 +2,7 @@
 import { LuSun, LuMoon } from 'react-icons/lu'
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
 import { useDarkTheme } from '@/hooks/useDarkTheme'
+import { useTranslation } from '@/hooks/useTranslation'
 
 interface ThemeTogglerProps {
     mobileNav?: boolean
@@ -9,6 +10,7 @@ interface ThemeTogglerProps {
 
 const ThemeToggler = ({ mobileNav }: ThemeTogglerProps) => {
     const { isDarkMode: darkThemeMode, toggleDarkMode } = useDarkTheme()
+    const { t } = useTranslation()
 
     return (
         <SwitchPrimitive.Root
@@ -17,7 +19,7 @@ const ThemeToggler = ({ mobileNav }: ThemeTogglerProps) => {
             onCheckedChange={toggleDarkMode}
             className={`inline-flex items-center gap-3 rounded-full bg-[#1E1E1E] pl-4 pr-1 py-1 cursor-pointer ${mobileNav ? 'textPrimary' : ''}`}
         >
-            <span className="text-sm font-medium text-white">{darkThemeMode ? 'Dark' : 'Light'}</span>
+            <span className="text-sm font-medium text-white">{darkThemeMode ? t('darkMode') : t('lightMode')}</span>
             <SwitchPrimitive.Thumb className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#CECECE]">
                 {darkThemeMode ? <LuMoon size={16} /> : <LuSun size={16} />}
             </SwitchPrimitive.Thumb>

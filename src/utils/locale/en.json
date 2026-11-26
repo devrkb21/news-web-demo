@@ -408,5 +408,7 @@
     "otpSessionExpired": "The session has expired. Please sign in again.",
     "otpQuotaExceeded": "Quota exceeded. Please wait before sending a new verification code.",
     "otpUnknownError": "An unknown authentication error occurred.",
-    "enterPhoneNumber": "Enter your phone number"
+    "enterPhoneNumber": "Enter your phone number",
+    "lightMode": "Light",
+    "darkMode": "Dark"
 }

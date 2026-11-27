@@ -36,6 +36,7 @@ import NotificationPrompt from './topBar/NotificationPrompt';
 import TopBar from './topBar/TopBar';
 import CatNav from './CatNav';
 import { useDarkTheme } from '@/hooks/useDarkTheme';
+import { useLanguageBootstrap } from '@/hooks/useLanguageBootstrap';
 import EmptyStatus from '../common/EmptyStatus'
 import { getAdsenseSrc } from '@/lib/adsense';
 import { isStaticExport } from '@/lib/staticExport';
@@ -46,6 +47,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const language_code = useLangCode();
   const { t } = useTranslation();
   const { logout } = useLogout();
+  useLanguageBootstrap();
 
   const token = useSelector(tokenSelector);
 

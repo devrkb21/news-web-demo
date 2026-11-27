@@ -22,7 +22,6 @@ import {
     languageChange,
     languagesListSelector,
     setCurrentLanguageLabels,
-    setLanguagesList,
 } from '@/redux/reducers/languageSlice'
 import { setLoginModalOpen } from '@/redux/reducers/helperSlice'
 import { setLoadMoreMorePages, setMorePagesOffset } from '@/redux/reducers/morePagesSlice'
@@ -33,9 +32,6 @@ import { useRegisterFcmToken } from '@/hooks/useRegisterFcmToken'
 import { stripLangPrefix, withLang } from '@/lib/localizedUrl'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useQueryClient } from '@tanstack/react-query'
-
-// Shared by every mounted switcher (top bar, mobile nav, profile) so labels are refetched once per page load.
-let labelsRefreshed = false
 
 interface LanguageSwitcherProps {
     variant: 'dropdown' | 'modal'
@@ -60,43 +56,13 @@ const LanguageSwitcher = ({ variant, mobileNav, open = false, onClose = () => { 
 
     const { data: languagesData } = useGetLanguages()
 
-    const fetchLanguageJsonData = async (code: string) => {
-        try {
-            const response = await getLanguageJsonDataApi({ language_code: code, platform_type: 'web' })
-            dispatch(setCurrentLanguageLabels({ data: response?.data ?? {}, lastFetch: Date.now() }))
-        } catch (error) {
-            console.error('Error fetching language json data:', error)
-        }
-    }
-
-    useEffect(() => {
-        if (!languagesData?.data) return
-
-        const list = languagesData.data.data ?? []
-        dispatch(setLanguagesList(list))
-
-        const defaultLang = list.find(item => item.code === defaultLanguage?.code) ?? languagesData.data.default_language
-        // The persisted language only wins when the visitor picked it (the switcher sets the "lang" cookie).
-        // Otherwise follow the admin's current default, so changing it in the panel reaches returning visitors.
-        const chosenByVisitor = /(?:^|;\s*)lang=/.test(document.cookie)
-        const currentIsAvailable = list.some(item => item.code === currentLanguage.code)
-        const needsDefault = currentLanguage.code == null || !currentIsAvailable || (!chosenByVisitor && currentLanguage.code !== defaultLang?.code)
-
-        if (needsDefault && defaultLang) {
-            labelsRefreshed = true
-            dispatch(languageChange(defaultLang))
-            fetchLanguageJsonData(defaultLang.code)
-        } else if (currentLanguage.code && !labelsRefreshed) {
-            // Labels are persisted in the browser; refresh them once per page load so panel edits show up.
-            labelsRefreshed = true
-            fetchLanguageJsonData(currentLanguage.code)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [languagesData, currentLanguage.code, defaultLanguage?.code, dispatch])
+    // Initial language + label loading lives in useLanguageBootstrap (called from Layout on every page).
 
     const handleLanguageChange = (lang: DefaultLanguage) => {
         dispatch(languageChange(lang))
-        fetchLanguageJsonData(lang.code)
+        getLanguageJsonDataApi({ language_code: lang.code, platform_type: 'web' })
+            .then(response => dispatch(setCurrentLanguageLabels({ data: response?.data ?? {}, lastFetch: Date.now() })))
+            .catch(error => console.error('Error fetching language json data:', error))
         registerToken()
         onClose()
 

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { FaChevronRight } from 'react-icons/fa'
 import NewsCard from '../common/NewsCard'
 import { useSelector } from 'react-redux'
@@ -134,7 +135,28 @@ const CatNav = () => {
 
     if (!(categories.length > 0 && categoryMode)) return null
 
+    const isActiveCategory = (slug: string) => router.asPath.split('?')[0].includes(`/categories-news/${slug}`)
+
     return (
+        <>
+        {/* Mobile/tablet: swipeable category row above the page content (and the breaking news ticker) */}
+        <nav className="xl:hidden border-b borderColor" aria-label={t('categories')}>
+            <div className="container">
+                <ul className="flex items-center gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {categories.map(element => (
+                        <li key={element.id} className="shrink-0">
+                            <Link
+                                href={withLang(`/categories-news/${element.slug}`, currLangCode, defaultLangCode)}
+                                className={`block whitespace-nowrap commonRadius px-3 py-1.5 font-semibold transition-colors duration-300 ${isActiveCategory(element.slug) ? 'bg-(--primary-color)/10 primaryColor' : 'textPrimary hover:bg-(--primary-color)/10 hover:primaryColor'}`}
+                            >
+                                {element.category_name}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </nav>
+
         <div className="border-b borderColor py-3 hidden xl:flex items-center h-17"
             onMouseLeave={() => setSubCatDrop(false)}
         >
@@ -236,6 +258,7 @@ const CatNav = () => {
                 </div>
             </div>
         </div>
+        </>
     )
 }
 

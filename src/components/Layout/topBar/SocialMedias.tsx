@@ -7,7 +7,7 @@ import { useLangCode } from '@/hooks/useLangCode'
 import { stripLangPrefix } from '@/lib/localizedUrl'
 import ImagePreview from '@/components/common/ImagePreview'
 
-const SocialMedias = () => {
+const SocialMedias = ({ compact = false }: { compact?: boolean }) => {
     const router = useRouter()
     const currLangCode = useLangCode()
     const socialMedias = useSelector(socialMediaSelector)
@@ -17,8 +17,8 @@ const SocialMedias = () => {
     if (!socialMedias || socialMedias.length === 0) return null
 
     return (
-        <div className="flexCenter gap-2">
-            {isHomePage && <span className="text-[#A0A0A0] text-3xl">|</span>}
+        <div className={`flexCenter ${compact ? 'gap-1' : 'gap-2'}`}>
+            {isHomePage && !compact && <span className="text-[#A0A0A0] text-3xl">|</span>}
             {socialMedias.map(item => (
                 <Link
                     href={item.link}

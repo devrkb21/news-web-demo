@@ -157,13 +157,13 @@ const TopBar = () => {
   return (
     <div className={`secondaryBg py-2.5`}>
       <div className="container flex flex-col gap-1.5">
-        <div className="grid grid-cols-1 md:grid-cols-2">
+        <div className="flex items-center justify-between gap-2">
           <div className="leftDiv flex items-center gap-2 xl:gap-3 flex-wrap">
             <div className="date flex items-center gap-2 font-semibold commonRadius bg-white w-max py-1 px-2">
               <span><LuCalendarDays /></span>
               <span>{todayLabel}</span>
             </div>
-            <span className="text-[#A0A0A0] text-3xl">|</span>
+            {weatherMode && weather && <span className="text-[#A0A0A0] text-3xl">|</span>}
             <WeatherDisplay weatherMode={weatherMode} weather={weather} />
           </div>
 
@@ -177,6 +177,11 @@ const TopBar = () => {
             <div style={{ height: SOCIAL_MEDIA_HEIGHT }}>
               <SocialMedias />
             </div>
+          </div>
+
+          {/* Below xl the desktop right side is hidden; keep the social links next to the date. */}
+          <div className="xl:hidden shrink-0">
+            <SocialMedias compact />
           </div>
         </div>
       </div>

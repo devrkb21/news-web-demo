@@ -241,7 +241,7 @@ const NewsDetails = ({ breakingNews = false }: NewsDetailsProps) => {
                                                 <div className='flex items-center gap-1 textPrimary font-semibold'>
                                                     <span className='h-1.5 w-1.5 rounded-full bg-(--border-color) mr-2'></span>
                                                     <PiCalendarDots size={18} />
-                                                    <span>{formatShortDate(newsDate ?? undefined)}</span>
+                                                    <span>{formatShortDate(newsDate ?? undefined, langCode)}</span>
                                                 </div>
                                                 {
                                                     newsItem && (newsItem?.total_like > 0 || extraLikes === 1) &&

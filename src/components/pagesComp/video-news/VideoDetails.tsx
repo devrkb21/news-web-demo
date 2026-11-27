@@ -140,7 +140,7 @@ const VideoDetails = () => {
                                         {videoDate && (
                                             <div className='flex items-center gap-1 textPrimary font-semibold'>
                                                 <PiCalendarDots size={18} />
-                                                <span>{formatShortDate(videoDate)}</span>
+                                                <span>{formatShortDate(videoDate, langCode)}</span>
                                             </div>
                                         )}
 

@@ -10,8 +10,10 @@ export const currentLangCode = () => {
 
 // Locale for dates: the visitor's current language, falling back to English
 // when the code is missing or the browser has no data for it.
-export const dateLocale = () => {
-  const code = currentLangCode() || defaultLanguageCode();
+// Pass `code` (e.g. from useLangCode(), which the server also knows) to render
+// the same date on server and client; without it, falls back to the store.
+export const dateLocale = (code?: string) => {
+  code = code || currentLangCode() || defaultLanguageCode();
   try {
     return code && Intl.DateTimeFormat.supportedLocalesOf(code).length ? code : 'en-US';
   } catch {
@@ -66,13 +68,13 @@ export const formatPlayerTime = (seconds?: number) => {
   return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-export const formatShortDate = (date?: string) => {
+export const formatShortDate = (date?: string, langCode?: string) => {
   if (!date) return '';
 
   const parsedDate = new Date(date);
   if (isNaN(parsedDate.getTime())) return '';
 
-  return parsedDate.toLocaleDateString(dateLocale(), {
+  return parsedDate.toLocaleDateString(dateLocale(langCode), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

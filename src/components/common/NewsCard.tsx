@@ -4,6 +4,7 @@ import { BsBookmark } from 'react-icons/bs'
 import LocalizedLink from './LocalizeLink'
 import ImagePreview from './ImagePreview'
 import { formatShortDate } from '@/components/utils/helpers'
+import { useLangCode } from '@/hooks/useLangCode'
 import { NewsApi } from '@/hooks/queries/useGetNews'
 import CategoryBadge from './CategoryBadge'
 
@@ -18,6 +19,7 @@ interface NewsCardProps {
 }
 
 const NewsCard = ({ subDropCard, bookmarkCard, element, tagCard, setbookmarkApi, categorySlug, subCateSlug }: NewsCardProps) => {
+    const langCode = useLangCode()
     if (!element) return null
 
     const newsDate = element?.published_date || element?.date
@@ -68,7 +70,7 @@ const NewsCard = ({ subDropCard, bookmarkCard, element, tagCard, setbookmarkApi,
                         <div className="flex items-center textSecondary">
                             <FiCalendar className="mr-2 mt-1" size={18} />
                             <span className="textSecondary text-[18px] font-[500]">
-                                {formatShortDate(newsDate ?? undefined)}
+                                {formatShortDate(newsDate ?? undefined, langCode)}
                             </span>
                         </div>
                     </LocalizedLink>

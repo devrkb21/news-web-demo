@@ -32,3 +32,30 @@ export const getAdsenseSrc = (value?: string | null): string | null => {
     return null;
   }
 };
+
+/**
+ * Publisher ID ("ca-pub-123…") from the same admin value, or null.
+ * Ad units need it in `data-ad-client`.
+ */
+export const getAdsenseClient = (value?: string | null): string | null => {
+  const src = getAdsenseSrc(value);
+  if (!src) return null;
+  const client = new URL(src).searchParams.get("client");
+  return client && /^ca-pub-\d+$/.test(client) ? client : null;
+};
+
+/**
+ * Ad unit (slot) IDs per placement, from the AdSense dashboard
+ * (Ads → By ad unit). A placement with no slot ID renders nothing.
+ * NEXT_PUBLIC_* values are inlined at build time, so redeploy after changing them.
+ */
+export const ADSENSE_SLOTS = {
+  homeTop: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME_TOP,
+  homeSections: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME_SECTIONS,
+  articleInline: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_INLINE,
+  articleBottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_BOTTOM,
+  sidebar: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR,
+};
+
+/** NEXT_PUBLIC_ADSENSE_TEST="true" marks requests as test traffic (no earnings, no policy risk while developing). */
+export const ADSENSE_TEST_MODE = process.env.NEXT_PUBLIC_ADSENSE_TEST === "true";

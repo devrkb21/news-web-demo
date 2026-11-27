@@ -45,6 +45,7 @@ next-env.d.ts
 /public/rssfeed.xml
 /public/robots.txt
 /public/manifest.json
+/public/ads.txt
 /public/.htaccess
 /public/export-page-data.json
 

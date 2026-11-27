@@ -546,6 +546,23 @@ const writeManifest = (env, settings) => {
   }, null, 2))
 }
 
+/**
+ * ads.txt for Google AdSense, from the admin "Google Adsense" setting (a
+ * publisher ID, the loader URL or the full snippet). Removed when the setting
+ * is empty so a stale publisher never stays authorised.
+ */
+const writeAdsTxt = (settings) => {
+  const raw = String(settings?.web_setting?.google_adsense ?? '')
+  const pub = raw.match(/ca-pub-(\d{10,20})/)?.[1]
+  const file = path.join(PUBLIC_DIR, 'ads.txt')
+  if (!pub) {
+    fs.rmSync(file, { force: true })
+    return
+  }
+  writePublicFile('ads.txt', `google.com, pub-${pub}, DIRECT, f08c47fec0942fa0\n`)
+  console.log('✓ ads.txt')
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -563,6 +580,8 @@ const main = async () => {
 
   writeManifest(env, settings)
   console.log('✓ manifest.json')
+
+  writeAdsTxt(settings)
 
   if (isStaticExport) {
     writeHtaccess(defaultLang)

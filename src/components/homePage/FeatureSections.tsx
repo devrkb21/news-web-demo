@@ -1,6 +1,8 @@
 'use client'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import AdSpace from '../common/AdSpace'
+import AdSenseUnit from '../common/AdSenseUnit'
+import { ADSENSE_SLOTS } from '@/lib/adsense'
 import { useLangCode } from '@/hooks/useLangCode'
 import {
     useGetFeatureSections,
@@ -159,6 +161,8 @@ const FeatureSections = () => {
                 sections.map((section, index) => (
                     <Fragment key={section.id}>
                         {renderSection(section)}
+                        {/* AdSense between sections: after every second section, not after the last one */}
+                        {index % 2 === 1 && index < sections.length - 1 && <AdSenseUnit slot={ADSENSE_SLOTS.homeSections} container />}
                         {index === 3 && <div className='flexCol gap-10 lg:gap-14'>
                             <PodcastSect />
                             <LiveNewsSect />

@@ -410,5 +410,6 @@
     "otpUnknownError": "An unknown authentication error occurred.",
     "enterPhoneNumber": "Enter your phone number",
     "lightMode": "Light",
-    "darkMode": "Dark"
+    "darkMode": "Dark",
+    "advertisement": "Advertisement"
 }

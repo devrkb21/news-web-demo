@@ -354,3 +354,28 @@ export const validateSlugFormat = (slug?: string | null): boolean => {
   if (!slug) return false
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
 }
+
+/**
+ * Splits article HTML after a top-level </p> near the middle, so an ad can sit
+ * between the halves. Cut points inside containers (div, blockquote, lists,
+ * tables, figures) are skipped so the markup stays valid. Returns [html, '']
+ * when there are fewer than `minParagraphs` top-level paragraphs.
+ */
+export const splitHtmlAtMiddle = (html: string, minParagraphs = 4): [string, string] => {
+  const tagRe = /<(\/?)(div|blockquote|ul|ol|table|section|figure|p)\b[^>]*>/gi;
+  const ends: number[] = [];
+  let depth = 0;
+  let m: RegExpExecArray | null;
+  while ((m = tagRe.exec(html))) {
+    const closing = m[1] === '/';
+    const tag = m[2].toLowerCase();
+    if (tag === 'p') {
+      if (closing && depth === 0) ends.push(m.index + m[0].length);
+      continue;
+    }
+    depth = Math.max(0, depth + (closing ? -1 : 1));
+  }
+  if (ends.length < minParagraphs) return [html, ''];
+  const cut = ends[Math.floor(ends.length / 2) - 1];
+  return [html.slice(0, cut), html.slice(cut)];
+};

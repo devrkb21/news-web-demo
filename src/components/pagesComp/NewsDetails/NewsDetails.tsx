@@ -8,6 +8,8 @@ import { LuClock3 } from 'react-icons/lu'
 
 import Layout from '@/components/Layout/Layout'
 import AdSpace from '@/components/common/AdSpace'
+import AdSenseUnit from '@/components/common/AdSenseUnit'
+import { ADSENSE_SLOTS } from '@/lib/adsense'
 import EmptyStatus from '@/components/common/EmptyStatus'
 import ImagePreview from '@/components/common/ImagePreview'
 import LocalizedLink from '@/components/common/LocalizeLink'
@@ -30,7 +32,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useLangCode } from '@/hooks/useLangCode'
 import { newsFontSizeSelector } from '@/redux/reducers/helperSlice'
 import { webSettingSelector } from '@/redux/reducers/settingsSlice'
-import { extractTextFromHTML, formatShortDate, isLogin } from '@/components/utils/helpers'
+import { extractTextFromHTML, formatShortDate, isLogin, splitHtmlAtMiddle } from '@/components/utils/helpers'
 import { BiBookmark, BiComment, BiLike, BiSolidBookmark, BiSolidLike } from 'react-icons/bi'
 import CategoryBadge from '@/components/common/CategoryBadge'
 import { PiCalendarDots } from 'react-icons/pi'
@@ -178,6 +180,9 @@ const NewsDetails = ({ breakingNews = false }: NewsDetailsProps) => {
         )
     }
 
+    // Room for an in-article ad: split long articles at a paragraph boundary near the middle.
+    const [articleFirstHalf, articleSecondHalf] = splitHtmlAtMiddle(details?.description ?? '', ADSENSE_SLOTS.articleInline ? 4 : Infinity)
+
     return (
         <Layout>
             <section className='detailPage'>
@@ -313,8 +318,16 @@ const NewsDetails = ({ breakingNews = false }: NewsDetailsProps) => {
                                 )}
 
                                 <div className='textPrimary newsDesc' style={{ fontSize: `${fontSize}px` }}>
-                                    <RichTextContent content={details?.description ?? ''} />
+                                    <RichTextContent content={articleFirstHalf} />
+                                    {articleSecondHalf && (
+                                        <>
+                                            <AdSenseUnit slot={ADSENSE_SLOTS.articleInline} variant='in-article' className='my-6' />
+                                            <RichTextContent content={articleSecondHalf} />
+                                        </>
+                                    )}
                                 </div>
+
+                                <AdSenseUnit slot={ADSENSE_SLOTS.articleBottom} />
 
                             </div>
 
@@ -332,6 +345,8 @@ const NewsDetails = ({ breakingNews = false }: NewsDetailsProps) => {
                         </div>
 
                         <div className='col-span-12 lg:col-span-4 flex flex-col gap-6'>
+
+                            <AdSenseUnit slot={ADSENSE_SLOTS.sidebar} />
 
                             {/* ad spaces */}
                             {adSpacesData.map((ad) => (
